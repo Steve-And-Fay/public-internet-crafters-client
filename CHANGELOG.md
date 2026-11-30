@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Name untagged clicks from a structural fallback: the element `id` (`id:<id>`), else the nearest
+  ancestor `id` (`in:<id>`). Skip generated or data-like ids. `data-ic-track` still wins.
+- Keep text content, form values, URL queries, and anonymous-mode behavior unchanged.
+
 ## 0.3.1
 
 - Add opt-in Netlify public-page filtering before private-room and admin-route installations.

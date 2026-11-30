@@ -18,7 +18,12 @@ Shared fields:
 
 Crawler events add `request.agent_category`, `client_ip`, `method`, `status_code`, and `user_agent`.
 Ordinary browser events add a session-scoped random ID under `properties.session_id`. Click events may add a
-sanitized target kind, explicit tracking name, and destination. Same-site destinations retain only
+sanitized target kind, name, and destination. The name is the element's `data-ic-track` value. Without
+one, it is `id:<id>` from the element's own `id`, else `in:<id>` from the nearest ancestor `id`
+(never `html` or `body`). Ids that look generated or could carry data are skipped: empty, over 64
+characters, five or more digits in a row, containing `@`, starting or ending with `:`, or starting
+with `radix-`, `headlessui-`, `react-aria`, or `:r`. With no usable id, there is no name. Text content
+is never read. Same-site destinations retain only
 the path; external destinations retain only the origin; phone and email destinations become `tel:`
 or `mailto:`.
 
@@ -49,6 +54,7 @@ See `examples/events.json` for representative payloads.
 - `src/contracts/analytics-event.ts`
 - `src/edge/events/browser.ts`
 - `src/browser/tracker.ts`
+- `src/contracts/click-name.ts`
 - `docs/privacy.md`
 - `src/edge/events/crawler.ts`
 - `src/errors/server.ts`

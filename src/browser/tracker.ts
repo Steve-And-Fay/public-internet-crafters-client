@@ -11,6 +11,7 @@ import type {
   AnalyticsEventType,
 } from "../contracts/analytics-event.js";
 import { safeLabel } from "../contracts/analytics-event.js";
+import { structuralClickName } from "../contracts/click-name.js";
 import {
   parsePublicPaths,
   publicDestinationAllowed,
@@ -148,7 +149,15 @@ function emitClick(target: Element, formAction?: "form_submit" | "form_success")
   const href = target instanceof HTMLAnchorElement ? target.getAttribute("href") : null;
   if (!publicDestinationAllowed(href, hostname, publicPaths)) return;
   const destination = href ? sanitizeClickDestination(href, hostname) : undefined;
-  const name = safeLabel(target.getAttribute("data-ic-track"));
+  const holder = target.parentElement?.closest("[id]");
+  const name = structuralClickName({
+    tag: target.getAttribute("data-ic-track"),
+    id: target.getAttribute("id"),
+    ancestorId:
+      holder && holder.tagName !== "BODY" && holder.tagName !== "HTML"
+        ? holder.getAttribute("id")
+        : undefined,
+  });
   const explicit = safeActionType(target.getAttribute("data-ic-action"));
   const type = target.getAttribute("type")?.toLowerCase();
   const submitButton =
