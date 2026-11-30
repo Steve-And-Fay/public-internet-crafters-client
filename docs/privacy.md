@@ -17,6 +17,10 @@ network providers still process request metadata to serve requests and may maint
 operational logs. Paths can contain identifying information on some sites, so do not put personal
 information in public URLs. This is data minimization, not a guarantee of legal anonymity.
 
+Click names never come from text content, form values, or URL queries. Ordinary mode names a click
+from `data-ic-track`, or from the element's own or nearest ancestor's `id` when that id looks
+hand-written (see [the event contract](event-contract.md)). Anonymous mode sends no name.
+
 Ordinary browser mode uses a session-storage ID and sanitized attribution. Crawler request
 observation is separate and server-side. Browser blockers can prevent either browser mode, and
 the collector does not bypass them. Disabled browser collection stays disabled in both modes.
@@ -35,8 +39,10 @@ Never generate repeated synthetic errors to test normal traffic delivery.
 ## Check this document against
 
 - `src/browser/tracker.ts`
+- `src/contracts/click-name.ts`
 - `src/edge/events/browser.ts`
 - `src/edge/entrypoints/browser-events.ts`
 - `platforms/wordpress/internet-crafters-analytics/internet-crafters-analytics.php`
 - `tests/browser-privacy.test.ts`
 - `tests/browser-events.test.ts`
+- `tests/click-name.test.ts`

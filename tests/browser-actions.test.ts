@@ -23,6 +23,12 @@ class TestElement {
     public tagName: string,
     public attributes: Record<string, string> = {},
   ) {}
+  get parentElement() {
+    return this.parent;
+  }
+  get id() {
+    return this.attributes.id ?? "";
+  }
   getAttribute(name: string) {
     return this.attributes[name] ?? null;
   }
@@ -34,6 +40,8 @@ class TestElement {
       return this.ignored ? this : (this.parent?.closest(selector) ?? null);
     if (selector === "form")
       return this.tagName === "FORM" ? this : (this.parent?.closest(selector) ?? null);
+    if (selector === "[id]")
+      return "id" in this.attributes ? this : (this.parent?.closest(selector) ?? null);
     return this.tagName === "SPAN" ? this.parent : this;
   }
 }
@@ -141,6 +149,53 @@ describe("useful website actions", () => {
     expect(JSON.stringify(runtime.payloads[1])).not.toMatch(
       /private|15205551234|daddr|destination=|body=|\?cp/,
     );
+  });
+
+  it("keeps data-ic-track, then falls back to the element id, then the nearest section id", () => {
+    const runtime = tracker();
+    const section = new TestElement("SECTION", { id: "hero" });
+    const tagged = new TestElement("BUTTON", { "data-ic-track": "hero-cta", id: "ignored-id" });
+    tagged.parent = section;
+    const withId = new TestElement("BUTTON", { id: "get-quote" });
+    withId.parent = section;
+    const link = new TestAnchor({ href: "/pricing" });
+    link.parent = section;
+    runtime.listeners.click?.({ target: tagged });
+    runtime.listeners.click?.({ target: withId });
+    runtime.listeners.click?.({ target: link });
+    expect(runtime.payloads.slice(1).map((p) => (p.target as { name?: string }).name)).toEqual([
+      "hero-cta",
+      "id:get-quote",
+      "in:hero",
+    ]);
+  });
+
+  it("skips generated element ids and uses the ancestor id, or no name at all", () => {
+    const runtime = tracker();
+    const section = new TestElement("SECTION", { id: "faq" });
+    for (const id of [":r1:", "radix-12", "item-1234567"]) {
+      const button = new TestElement("BUTTON", { id });
+      button.parent = section;
+      runtime.listeners.click?.({ target: button });
+    }
+    const lone = new TestElement("BUTTON", { id: ":r2:" });
+    runtime.listeners.click?.({ target: lone });
+    const names = runtime.payloads.slice(1).map((p) => (p.target as { name?: string }).name);
+    expect(names).toEqual(["in:faq", "in:faq", "in:faq", undefined]);
+  });
+
+  it("never sends element text, and sends no target in anonymous mode", () => {
+    const text = "Call Jane Doe about my private order";
+    const button = new TestElement("BUTTON", { id: "get-quote" });
+    Object.assign(button, { textContent: text, innerText: text, value: text });
+    const runtime = tracker();
+    runtime.listeners.click?.({ target: button });
+    expect(JSON.stringify(runtime.payloads)).not.toMatch(/Jane|private order/);
+    const anon = tracker(true);
+    anon.listeners.click?.({ target: button });
+    expect(anon.payloads).toHaveLength(2);
+    expect(anon.payloads[1]).not.toHaveProperty("target");
+    expect(JSON.stringify(anon.payloads)).not.toMatch(/get-quote|Jane/);
   });
 
   it("uses explicit action labels for scripted buttons and respects ignored ancestors", () => {
