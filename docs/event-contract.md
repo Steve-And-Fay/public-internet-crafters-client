@@ -21,8 +21,9 @@ Ordinary browser events add a session-scoped random ID under `properties.session
 sanitized target kind, name, and destination. The name is the element's `data-ic-track` value. Without
 one, it is `id:<id>` from the element's own `id`, else `in:<id>` from the nearest ancestor `id`
 (never `html` or `body`). Ids that look generated or could carry data are skipped: empty, over 64
-characters, five or more digits in a row, containing `@`, starting or ending with `:`, or starting
-with `radix-`, `headlessui-`, `react-aria`, or `:r`. With no usable id, there is no name. Text content
+characters, five or more digits in total, any character outside `a-z A-Z 0-9 . _ : -`, starting or
+ending with `:`, or starting with `radix-`, `headlessui-`, `react-aria`, or `:r`. An accepted id is
+therefore sent unchanged. With no usable id, there is no name. Text content
 is never read. Same-site destinations retain only
 the path; external destinations retain only the origin; phone and email destinations become `tel:`
 or `mailto:`.

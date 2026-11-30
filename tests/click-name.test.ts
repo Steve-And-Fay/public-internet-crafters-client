@@ -25,8 +25,19 @@ describe("structural click names", () => {
     expect(structuralClickName({ id, ancestorId: id })).toBeUndefined();
   });
 
+  it.each([
+    "555 123 4567",
+    "1-2-3-4-5",
+    "tel.520.555.0100",
+    "jane\uFF20example",
+    "a b/c",
+    "caf\u00E9",
+  ])("skips the id %j, which sanitizing would change or which holds five digits", (id) => {
+    expect(structuralClickName({ id, ancestorId: "main-nav" })).toBe("in:main-nav");
+    expect(structuralClickName({ id, ancestorId: id })).toBeUndefined();
+  });
+
   it("allows short digit runs and sanitizes the final label", () => {
     expect(structuralClickName({ id: "step-1234" })).toBe("id:step-1234");
-    expect(structuralClickName({ id: "a b/c" })).toBe("id:abc");
   });
 });
